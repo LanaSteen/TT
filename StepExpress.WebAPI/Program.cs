@@ -1,9 +1,11 @@
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StepExpress.Application.Profiles;
 using StepExpress.Application.Services.Implementatons;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Interfaces;
+using StepExpress.Domain.Models.Entities;
 using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Data;
 using StepExpress.Infrastructure.Repositories;
@@ -36,6 +38,27 @@ namespace StepExpress.WebAPI
 				.GetConnectionString("DefaultConnection"));
 			});
 
+			//////////////////// ++ Identity
+			builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+			{
+				// Password settings
+				options.Password.RequireDigit = true;
+				options.Password.RequiredLength = 8;
+				options.Password.RequireNonAlphanumeric = false;
+				options.Password.RequireUppercase = true;
+				options.Password.RequireLowercase = true;
+
+				// Lockout settings
+				options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+				options.Lockout.MaxFailedAccessAttempts = 5;
+				options.Lockout.AllowedForNewUsers = true;
+
+				// User settings
+				options.User.RequireUniqueEmail = true;
+			})
+			.AddEntityFrameworkStores<StepExpressDbContext>()
+			.AddDefaultTokenProviders();
+
 			////////////////  ++ services
 			builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 
@@ -62,6 +85,7 @@ namespace StepExpress.WebAPI
 
 			app.UseHttpsRedirection();
 
+			app.UseAuthentication();
 			app.UseAuthorization();
 
 
